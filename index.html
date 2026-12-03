@@ -24,8 +24,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .chip{font-family:Silkscreen,monospace;font-size:13px;padding:4px 8px;border-radius:6px;background:var(--panel2);white-space:nowrap}
 #coinsH{color:var(--gold)}#floorH{color:var(--dim)}
 #dashH{display:flex;gap:3px}#dashH b{width:14px;height:8px;border-radius:2px;background:#2b2438}#dashH b.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
-#mm{width:168px;height:104px;margin-left:auto;background:#0c0912;border:1px solid var(--line);border-radius:6px}
-@media(max-width:600px){#mm{width:132px;height:84px}}
+#mm{width:260px;height:156px;margin-left:auto;background:#0c0912;border:1px solid var(--line);border-radius:6px}
+@media(max-width:600px){#mm{width:200px;height:120px}}
 #pauseBtn{width:44px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);font-family:Silkscreen,monospace}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:6px;background:radial-gradient(ellipse at center,#1b1526 0%,#0a0810 70%)}
 #cv{display:block;border-radius:6px;box-shadow:0 0 0 3px #2a2236,0 10px 40px #000a}
@@ -1398,14 +1398,14 @@ function draw(){
   if(trans>0){ctx.fillStyle=`rgba(0,0,0,${trans/.3*.8})`;ctx.fillRect(0,0,W,H)}
 }
 function drawMini(){
-  const cw=mm.clientWidth||168,ch=mm.clientHeight||104,dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=mm.clientWidth||260,ch=mm.clientHeight||156,dpr=Math.min(2,window.devicePixelRatio||1);
   if(mm.width!==Math.round(cw*dpr)||mm.height!==Math.round(ch*dpr)){mm.width=Math.round(cw*dpr);mm.height=Math.round(ch*dpr)}
   mctx.setTransform(dpr,0,0,dpr,0,0);mctx.clearRect(0,0,cw,ch);
   const seen=run.map.list.filter(r=>r.seen);if(!seen.length)return;
   // fit the discovered part of the floor into the box
   const x0=Math.min(...seen.map(r=>r.gx)),x1=Math.max(...seen.map(r=>r.gx)),y0=Math.min(...seen.map(r=>r.gy)),y1=Math.max(...seen.map(r=>r.gy));
   const cols=x1-x0+1,rows=y1-y0+1,pad=6;
-  let w=Math.min(44,(cw-pad*2)/cols),h=w*.62;if(h*rows>ch-pad*2){h=(ch-pad*2)/rows;w=Math.min(w,h/.62)}
+  let w=Math.min(62,(cw-pad*2)/cols),h=w*.62;if(h*rows>ch-pad*2){h=(ch-pad*2)/rows;w=Math.min(w,h/.62)}
   const ox=(cw-w*cols)/2,oy=(ch-h*rows)/2,gap=Math.max(2,w*.12),pos=r=>[ox+(r.gx-x0)*w,oy+(r.gy-y0)*h];
   // corridors
   mctx.strokeStyle='#3a3048';mctx.lineWidth=Math.max(1.5,w*.08);
@@ -1417,7 +1417,7 @@ function drawMini(){
     if(!r.visited&&!cur){mctx.strokeStyle='#4a4060';mctx.lineWidth=1;mctx.stroke()}
     const c={boss:'#ff4d4d',treasure:'#ffd166',shop:'#6fe38a'}[r.type];
     if(r.type==='shop'){
-      const fs=Math.max(7,Math.min(11,w*.34));mctx.font=`700 ${fs}px Silkscreen,monospace`;mctx.textAlign='center';mctx.textBaseline='middle';
+      const fs=Math.max(7,Math.min(14,w*.3));mctx.font=`700 ${fs}px Silkscreen,monospace`;mctx.textAlign='center';mctx.textBaseline='middle';
       mctx.fillStyle=cur?'#1d6b34':c;mctx.fillText('SHOP',x+w/2,y+h/2+.5);
     }else if(c){mctx.fillStyle=cur?'#1a1424':c;mctx.beginPath();mctx.arc(x+w/2,y+h/2,Math.max(2,Math.min(w,h)*.2),0,TAU);mctx.fill()}
   }
