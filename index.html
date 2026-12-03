@@ -18,16 +18,22 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
-#hud{display:flex;align-items:center;gap:12px;padding:8px 12px;background:linear-gradient(#1a1424,#120e19);border-bottom:2px solid var(--line);flex-wrap:wrap;min-height:52px}
+#hud{flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px;background:linear-gradient(#1a1424,#120e19);border-bottom:2px solid var(--line);flex-wrap:wrap;min-height:52px}
 #hearts{display:flex;flex-wrap:wrap;gap:2px;font-size:20px;line-height:1}
 #hearts i{font-style:normal;color:#3d2a36}#hearts i.f{color:var(--red);text-shadow:0 0 6px #ff3b3b88}#hearts i.s{color:#7fb8ff}
 .chip{font-family:Silkscreen,monospace;font-size:13px;padding:4px 8px;border-radius:6px;background:var(--panel2);white-space:nowrap}
 #coinsH{color:var(--gold)}#floorH{color:var(--dim)}
 #dashH{display:flex;gap:3px}#dashH b{width:14px;height:8px;border-radius:2px;background:#2b2438}#dashH b.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
-#mm{width:260px;height:156px;margin-left:auto;background:#0c0912;border:1px solid var(--line);border-radius:6px}
-@media(max-width:600px){#mm{width:200px;height:120px}}
+#mm{width:168px;height:104px;margin-left:auto;background:#0c0912;border:1px solid var(--line);border-radius:6px}
+body.map-s #mm{width:110px;height:68px}body.map-l #mm{width:260px;height:156px}
+@media(max-width:600px){#mm{width:132px;height:84px}body.map-s #mm{width:96px;height:60px}body.map-l #mm{width:200px;height:120px}}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--dim);padding:0 16px;min-height:42px;font-size:15px}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button.on{background:var(--panel2);color:var(--amber)}
+.setrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
 #pauseBtn{width:44px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);font-family:Silkscreen,monospace}
-#wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:6px;background:radial-gradient(ellipse at center,#1b1526 0%,#0a0810 70%)}
+#wrap{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;padding:6px;background:radial-gradient(ellipse at center,#1b1526 0%,#0a0810 70%)}
 #cv{display:block;border-radius:6px;box-shadow:0 0 0 3px #2a2236,0 10px 40px #000a}
 .stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid #ffffff30;background:#ffffff0c;pointer-events:none;display:none;z-index:5}
 .stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffff2a;border:2px solid #ffffff55}
@@ -176,6 +182,7 @@ h2{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 8px}
 <div id="pause" class="ov"><div class="panel">
   <h2>Paused</h2>
   <div class="stat" id="pauseStats"></div>
+  <div class="setrow"><span>Map size</span><div class="seg" id="mapSeg" role="radiogroup" aria-label="Map size"><button data-ms="s">Small</button><button data-ms="m">Medium</button><button data-ms="l">Large</button></div></div>
   <div class="items" id="pauseItems"></div>
   <div class="row"><button class="btn go" id="resumeBtn">Resume</button><button class="btn ghost codeBtn">Enter a code</button><button class="btn ghost" id="quitBtn">Abandon run (bank coins)</button></div>
 </div></div>
@@ -1398,7 +1405,7 @@ function draw(){
   if(trans>0){ctx.fillStyle=`rgba(0,0,0,${trans/.3*.8})`;ctx.fillRect(0,0,W,H)}
 }
 function drawMini(){
-  const cw=mm.clientWidth||260,ch=mm.clientHeight||156,dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=mm.clientWidth||168,ch=mm.clientHeight||104,dpr=Math.min(2,window.devicePixelRatio||1);
   if(mm.width!==Math.round(cw*dpr)||mm.height!==Math.round(ch*dpr)){mm.width=Math.round(cw*dpr);mm.height=Math.round(ch*dpr)}
   mctx.setTransform(dpr,0,0,dpr,0,0);mctx.clearRect(0,0,cw,ch);
   const seen=run.map.list.filter(r=>r.seen);if(!seen.length)return;
@@ -1623,6 +1630,10 @@ function drawIntro(dt){
   if(it<1.5){g.fillStyle='rgba(5,3,9,'+(1-it/1.5)+')';g.fillRect(0,0,W2,H2)}
 }
 addEventListener('resize',()=>{if(mode==='intro')sizeIntro()});
+function applyMapSize(){const m=meta.mapSize||'m';document.body.classList.remove('map-s','map-m','map-l');document.body.classList.add('map-'+m);
+  document.querySelectorAll('#mapSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.ms===m);b.setAttribute('aria-pressed',b.dataset.ms===m)});hudSig='';if(run&&room)drawMini();resize()}
+$('mapSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-ms]');if(!b)return;meta.mapSize=b.dataset.ms;save();applyMapSize()});
+applyMapSize();
 let last=performance.now();
 function loop(t){
   const dt=Math.min(.033,(t-last)/1000);last=t;
